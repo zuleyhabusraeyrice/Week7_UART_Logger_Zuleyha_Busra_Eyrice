@@ -47,12 +47,27 @@ static bool read_byte(uint8_t *out)
     return rx.pop(&rx, out);
 }
 
-const UART_Logger_t *UART_Logger_GetInstance(void)
+static uint32_t get_tx_overflow_count(void)
 {
-    static const UART_Logger_t logger = {logger_init, write_line, read_byte};
-    return &logger;
+    return tx.overflow_count;
 }
 
+static uint32_t get_rx_overflow_count(void)
+{
+    return rx.overflow_count;
+}
+
+const UART_Logger_t *UART_Logger_GetInstance(void)
+{
+    static const UART_Logger_t logger = {
+        .init = logger_init,
+        .write_line = write_line,
+        .read_byte = read_byte,
+        .get_tx_overflow_count = get_tx_overflow_count,
+        .get_rx_overflow_count = get_rx_overflow_count
+    };
+    return &logger;
+}
 void UART02_IRQHandler(void)
 {
     uint8_t byte;

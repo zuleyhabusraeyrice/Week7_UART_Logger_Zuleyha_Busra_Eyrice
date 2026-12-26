@@ -121,6 +121,21 @@ int main(void)
             {
                 PF8 ^= 1U;
             }
+            static uint32_t olcum_sayisi = 0U;
+            olcum_sayisi++;
+
+            if (olcum_sayisi == 10U) {
+                olcum_sayisi = 0U;
+
+                char durum[64];
+                snprintf(durum, sizeof(durum),
+                         "$STAT,TX_OVF:%lu,RX_OVF:%lu\r\n",
+                         (unsigned long)logger->get_tx_overflow_count(),
+                         (unsigned long)logger->get_rx_overflow_count());
+
+                logger->write_line(durum);
+            }
+
         }
         __WFI();
     }
